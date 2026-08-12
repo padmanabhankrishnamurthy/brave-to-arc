@@ -15,6 +15,21 @@
 - Inspect the Hammerspoon Console for an error about the vertical-tabs button.
   Brave may have changed the accessibility label or hierarchy.
 
+## The top toolbar remains visible
+
+- In Brave's **View** menu, confirm **Always Show Toolbar in Full Screen** is
+  unchecked.
+- Confirm Brave actually entered native macOS full screen. Brave does not offer
+  a supported way to hide its toolbar in an ordinary window.
+- Move the pointer away from the top edge. macOS temporarily reveals browser
+  chrome when the pointer reaches that edge.
+
+## The sidebar expands slowly when leaving immersive view
+
+macOS animates the full-screen transition before Brave exposes its toolbar
+controls again. The Spoon retries for up to five seconds and expands the tabs as
+soon as the accessibility button returns.
+
 ## URL copying fails
 
 - Trigger `Command-Shift-C` while Brave is frontmost and has an open window.
