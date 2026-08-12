@@ -9,7 +9,7 @@ stable integration available for each feature.
 
 | Shortcut | Behavior in Brave | Behavior elsewhere |
 | --- | --- | --- |
-| `Command-S` | Toggle vertical tabs in the focused window | Pass through unchanged |
+| `Command-S` | Toggle the focused window between normal and immersive view | Pass through unchanged |
 | `Command-Shift-C` | Copy the active tab URL | Pass through unchanged |
 
 Brave's original **Save Page As...** action moves to `Command-Option-S`.
@@ -42,8 +42,13 @@ The project is intentionally hybrid:
 - A macOS App Shortcut moves Save Page from `Command-S` to `Command-Option-S`.
 - The `BraveToArc` Hammerspoon Spoon handles shortcuts that browser extensions
   cannot reliably control.
-- `Command-S` presses Brave's visible **Minimize Tabs**, **Expand Tabs**, or
-  **Show Tabs** accessibility button.
+- `Command-S` collapses vertical tabs and enters native macOS full screen with
+  Brave's toolbar hidden. Pressing it again exits full screen and expands the
+  tabs.
+- The Spoon uses Brave's **Always Show Toolbar in Full Screen** menu setting and
+  its visible **Minimize Tabs**, **Expand Tabs**, or **Show Tabs** accessibility
+  button. This is the closest supported equivalent to Arc's frameless view;
+  Brave does not expose a windowed **Hide Toolbar** command.
 - `Command-Shift-C` asks Brave for the active tab URL through its macOS
   AppleScript interface and places that URL on the clipboard.
 
@@ -66,9 +71,11 @@ The Codex installation is recommended. For manual setup:
 5. Quit and reopen Brave.
 6. Open `brave://settings/appearance`, enable vertical tabs, and enable
    **Auto expand vertical tabs independently per window**.
-7. The first URL-copy attempt may ask whether Hammerspoon can control Brave.
+7. In Brave's **View** menu, leave **Always Show Toolbar in Full Screen**
+   unchecked. The Spoon also enforces this when entering immersive view.
+8. The first URL-copy attempt may ask whether Hammerspoon can control Brave.
    Approve that macOS Automation request.
-8. Run `scripts/doctor.sh`, then complete the behavior checks in
+9. Run `scripts/doctor.sh`, then complete the behavior checks in
    [`AGENTS.md`](AGENTS.md).
 
 The installer preserves an existing Hammerspoon configuration, adds one marked
@@ -97,6 +104,8 @@ spoon.BraveToArc:start()
 
 Use `false` as a mapping value to disable that shortcut. Set
 `spoon.BraveToArc.showCopyAlert = false` to hide the short **URL copied** alert.
+Set `spoon.BraveToArc.hideTopBarWithVerticalTabs = false` before `start()` to
+restore the original sidebar-only `Command-S` behavior.
 
 ## Uninstall
 
@@ -104,8 +113,9 @@ Run `scripts/uninstall.sh`, then reload Hammerspoon. The script removes only the
 managed loader and moves the Spoon into the recoverable backup directory.
 
 To finish reversal, remove the Brave **Save Page As...** App Shortcut through
-System Settings and restart Brave. Disable Hammerspoon permissions or remove
-Hammerspoon only if nothing else uses it.
+System Settings and restart Brave. Re-enable **Always Show Toolbar in Full
+Screen** in Brave's **View** menu if that was your earlier preference. Disable
+Hammerspoon permissions or remove Hammerspoon only if nothing else uses it.
 
 ## Development
 

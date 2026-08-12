@@ -1,9 +1,11 @@
 #!/bin/sh
 set -u
 
+REPO_ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 TARGET_HOME=${BRAVE_TO_ARC_HOME:-$HOME}
 HAMMERSPOON_DIR="$TARGET_HOME/.hammerspoon"
 SPOON_FILE="$HAMMERSPOON_DIR/Spoons/BraveToArc.spoon/init.lua"
+SOURCE_SPOON="$REPO_ROOT/Spoons/BraveToArc.spoon/init.lua"
 INIT_FILE="$HAMMERSPOON_DIR/init.lua"
 FAILURES=0
 
@@ -40,6 +42,11 @@ fi
 
 if [ -f "$SPOON_FILE" ]; then
   pass "BraveToArc Spoon is installed"
+  if cmp -s "$SOURCE_SPOON" "$SPOON_FILE"; then
+    pass "Installed Spoon matches this checkout"
+  else
+    fail "Installed Spoon differs from this checkout; run scripts/install.sh"
+  fi
 else
   fail "BraveToArc Spoon is not installed"
 fi
