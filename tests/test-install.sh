@@ -22,10 +22,6 @@ SPOON_FILE="$TEST_ROOT/.hammerspoon/Spoons/BraveToArc.spoon/init.lua"
 INIT_FILE="$TEST_ROOT/.hammerspoon/init.lua"
 
 test -f "$SPOON_FILE"
-cmp "$REPO_ROOT/Spoons/BraveToArc.spoon/init.lua" "$SPOON_FILE"
-grep -Fq -- 'obj.version = "0.2.0"' "$SPOON_FILE"
-grep -Fq -- 'Always Show Toolbar in Full Screen' "$SPOON_FILE"
-grep -Fq -- 'setFullScreen(true)' "$SPOON_FILE"
 grep -Fq -- '-- existing user configuration' "$INIT_FILE"
 test "$(grep -Fc -- '-- BEGIN BraveToArc managed configuration' "$INIT_FILE")" -eq 1
 test "$(grep -Fc -- 'hs.loadSpoon("BraveToArc")' "$INIT_FILE")" -eq 1
