@@ -2,15 +2,13 @@ local obj = {}
 obj.__index = obj
 
 obj.name = "BraveToArc"
-obj.version = "0.2.0"
+obj.version = "0.1.0"
 obj.author = "Padmanabhan Krishnamurthy"
 obj.homepage = "https://github.com/padmanabhankrishnamurthy/brave-to-arc"
 obj.license = "MIT"
 
 obj.braveBundleIDs = { "com.brave.Browser" }
 obj.showCopyAlert = true
-obj.hideTopBarWithVerticalTabs = true
-obj.fullscreenTransitionDelay = 0.25
 obj.defaultHotkeys = {
   toggleVerticalTabs = { { "cmd" }, "s" },
   copyCurrentURL = { { "cmd", "shift" }, "c" },
@@ -19,7 +17,6 @@ obj.defaultHotkeys = {
 obj.logger = hs.logger.new("BraveToArc", "info")
 obj._expandedByWindowID = {}
 obj._reenableTimers = {}
-obj._transitionTimers = {}
 obj._hotkeyMapping = obj.defaultHotkeys
 obj._running = false
 
@@ -28,8 +25,6 @@ local TOGGLE_LABELS = {
   ["Expand Tabs"] = true,
   ["Show Tabs"] = true,
 }
-
-local FULLSCREEN_TOOLBAR_MENU = { "View", "Always Show Toolbar in Full Screen" }
 
 local function copyTable(value)
   local result = {}
@@ -88,80 +83,8 @@ function obj:_findToggleButton(element, remainingDepth)
   return nil
 end
 
-function obj:_cancelTransition(windowID)
-  local timer = windowID and self._transitionTimers[windowID]
-  if timer then
-    timer:stop()
-    self._transitionTimers[windowID] = nil
-  end
-end
-
-function obj:_ensureFullscreenToolbarHidden(app)
-  local item = app:findMenuItem(FULLSCREEN_TOOLBAR_MENU)
-  if not item then
-    self.logger.w("Could not find Brave's full-screen toolbar setting")
-    return false
-  end
-
-  if item.ticked and not app:selectMenuItem(FULLSCREEN_TOOLBAR_MENU) then
-    self.logger.w("Could not disable Brave's full-screen toolbar")
-    return false
-  end
-  return true
-end
-
-function obj:_scheduleWindowState(window, desiredExpanded, attemptsRemaining)
-  if not window then
-    return
-  end
-
-  local windowID = window:id()
-  if not windowID then
-    return
-  end
-
-  self:_cancelTransition(windowID)
-  self._transitionTimers[windowID] = hs.timer.doAfter(self.fullscreenTransitionDelay, function()
-    self._transitionTimers[windowID] = nil
-    if not self._running then
-      return
-    end
-
-    local button = self:_findToggleButton(hs.axuielement.windowElement(window), 10)
-    local label = button and self:_toggleButtonLabel(button)
-    if label then
-      local currentExpanded = label == "Minimize Tabs"
-      if currentExpanded ~= desiredExpanded then
-        button:performAction("AXPress")
-      end
-      return
-    end
-
-    if attemptsRemaining > 1 then
-      self:_scheduleWindowState(window, desiredExpanded, attemptsRemaining - 1)
-    else
-      self.logger.w("Timed out waiting for Brave's vertical-tabs control after full-screen transition")
-    end
-  end)
-end
-
 function obj:_toggleBraveVerticalTabs(app)
   local focusedWindow = app:focusedWindow()
-  if not focusedWindow then
-    self.logger.e("Could not find Brave's focused window")
-    return
-  end
-
-  local windowID = focusedWindow:id()
-  self:_cancelTransition(windowID)
-
-  if self.hideTopBarWithVerticalTabs and focusedWindow:isFullScreen() then
-    self._expandedByWindowID[windowID] = true
-    focusedWindow:setFullScreen(false)
-    self:_scheduleWindowState(focusedWindow, true, 20)
-    return
-  end
-
   local windowElement = focusedWindow and hs.axuielement.windowElement(focusedWindow)
   local button = self:_findToggleButton(windowElement, 10)
 
@@ -174,19 +97,8 @@ function obj:_toggleBraveVerticalTabs(app)
   local result, err = button:performAction("AXPress")
   if not result then
     self.logger.ef("Could not press Brave's %s button: %s", label or "toggle", err or "unknown error")
-  else
-    local desiredExpanded = label ~= "Minimize Tabs"
-    self._expandedByWindowID[windowID] = desiredExpanded
-
-    if self.hideTopBarWithVerticalTabs and not desiredExpanded then
-      self:_ensureFullscreenToolbarHidden(app)
-      self._transitionTimers[windowID] = hs.timer.doAfter(0.05, function()
-        self._transitionTimers[windowID] = nil
-        if self._running then
-          focusedWindow:setFullScreen(true)
-        end
-      end)
-    end
+  elseif focusedWindow then
+    self._expandedByWindowID[focusedWindow:id()] = label ~= "Minimize Tabs"
   end
 end
 
@@ -370,10 +282,6 @@ function obj:stop()
     timer:stop()
   end
   self._reenableTimers = {}
-  for _, timer in pairs(self._transitionTimers) do
-    timer:stop()
-  end
-  self._transitionTimers = {}
   return self
 end
 

@@ -40,25 +40,23 @@ When the user asks to install the project:
    directly. Restart Brave afterward.
 8. In `brave://settings/appearance`, enable vertical tabs and **Auto expand
    vertical tabs independently per window**.
-9. In Brave's **View** menu, uncheck **Always Show Toolbar in Full Screen**.
-   The Spoon also enforces this setting when it enters immersive view.
-10. Leave Brave's native **Collapse Tabs** command at its default
+9. Leave Brave's native **Collapse Tabs** command at its default
    `Command-Shift-L`. Do not assign `Command-S` in Brave's shortcut settings.
-11. Trigger `Command-Shift-C` once in Brave. If macOS asks whether Hammerspoon
+10. Trigger `Command-Shift-C` once in Brave. If macOS asks whether Hammerspoon
     may control Brave Browser, approve the Automation permission.
-12. Run `scripts/doctor.sh` and resolve every failure.
-13. Complete every behavior test below. Do not report success based only on
+11. Run `scripts/doctor.sh` and resolve every failure.
+12. Complete every behavior test below. Do not report success based only on
     configuration files or diagnostic output.
 
 ## Required behavior tests
 
-- On a normal HTTPS page, confirm `Command-S` collapses vertical tabs, enters
-  native full screen, and leaves no toolbar visible without opening Save Page.
-- Press `Command-S` again and confirm Brave exits full screen, expands vertical
-  tabs, and returns the window to its original frame.
-- Repeat the two-way immersive toggle on a `brave://settings` page.
+- On a normal HTTPS page, confirm `Command-S` collapses and expands vertical
+  tabs without opening Save Page.
+- On a `brave://settings` page, confirm `Command-S` also toggles vertical tabs.
+- Confirm two `Command-S` presses return the focused window to its original
+  state.
 - With two Brave windows, confirm only the focused window changes and that each
-  window retains its intended normal or immersive state when focus changes.
+  window retains its intended state when focus changes.
 - On a normal HTTPS page with a distinctive path, query, or fragment, press
   `Command-Shift-C` and confirm the clipboard contains the complete URL.
 - Repeat URL copying on a `brave://settings` page.
@@ -77,11 +75,9 @@ If installation cannot be completed safely:
 1. Run `scripts/uninstall.sh` and reload Hammerspoon.
 2. Remove the Brave `Save Page As...` App Shortcut through System Settings and
    restart Brave.
-3. Re-enable Brave's **Always Show Toolbar in Full Screen** setting if it was
-   enabled before installation.
-4. Restore an installer backup only when necessary, preserving newer unrelated
+3. Restore an installer backup only when necessary, preserving newer unrelated
    user changes.
-5. Report the exact failed check and leave recoverable backups in place.
+4. Report the exact failed check and leave recoverable backups in place.
 
 ## Development workflow
 
