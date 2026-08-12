@@ -1,74 +1,124 @@
 # Brave to Arc
 
+[![Tests](https://github.com/padmanabhankrishnamurthy/brave-to-arc/actions/workflows/test.yml/badge.svg)](https://github.com/padmanabhankrishnamurthy/brave-to-arc/actions/workflows/test.yml)
+
 Brave to Arc ports selected Arc browser behaviors to Brave using the smallest
 stable integration available for each feature.
 
+## Features
+
+| Shortcut | Behavior in Brave | Behavior elsewhere |
+| --- | --- | --- |
+| `Command-S` | Toggle vertical tabs in the focused window | Pass through unchanged |
+| `Command-Shift-C` | Copy the active tab URL | Pass through unchanged |
+
+Brave's original **Save Page As...** action moves to `Command-Option-S`.
+
+## Install with Codex
+
+Give Codex this prompt:
+
+> Clone https://github.com/padmanabhankrishnamurthy/brave-to-arc, read its
+> AGENTS.md, install Brave to Arc on this Mac, and verify both shortcuts.
+
+Codex will perform the installation and configuration. You only need to
+approve macOS security dialogs when requested. The repository-level
+[`AGENTS.md`](AGENTS.md) is the installation contract and includes setup,
+verification, rollback, and safety requirements.
+
+## Requirements
+
+- macOS
+- Brave Browser with vertical tabs enabled
+- [Hammerspoon](https://www.hammerspoon.org/) with Accessibility permission
+
+This release was verified with Brave 1.93.136 and Hammerspoon 1.1.1.
+
+## How it works
+
 The project is intentionally hybrid:
 
-- Use Brave's native settings when Brave already implements the behavior.
-- Use a Chrome extension when a public extension API can implement the feature
-  reliably.
-- Use a small macOS adapter when browser shortcuts or native UI are otherwise
-  inaccessible.
-- Consider Brave source changes only for features that cannot be delivered at a
-  higher level.
+- Brave's own settings provide vertical tabs and per-window expansion.
+- A macOS App Shortcut moves Save Page from `Command-S` to `Command-Option-S`.
+- The `BraveToArc` Hammerspoon Spoon handles shortcuts that browser extensions
+  cannot reliably control.
+- `Command-S` presses Brave's visible **Minimize Tabs**, **Expand Tabs**, or
+  **Show Tabs** accessibility button.
+- `Command-Shift-C` asks Brave for the active tab URL through its macOS
+  AppleScript interface and places that URL on the clipboard.
 
-This avoids extension code that cannot control the relevant browser UI.
-Chromium reserves some browser shortcuts, and third-party extensions do not
-have a public API for Brave's vertical-tab strip.
+The Spoon does not inspect page contents, send data over the network, require a
+Chrome extension, use Karabiner, or edit Brave preference files.
 
-## Current feature
+See the [shortcut registry](docs/shortcuts.md) for detailed routing decisions.
 
-The first feature maps `Command-S` to Brave's visible **Minimize Tabs** and
-**Expand Tabs** control. It toggles vertical tabs in the focused Brave window
-from normal webpages and Brave internal pages.
+## Manual installation
 
-Brave's original Save Page action has moved to `Command-Option-S`. Shortcuts in
-other applications continue to receive `Command-S` normally.
+The Codex installation is recommended. For manual setup:
 
-The implementation uses Hammerspoon as a small macOS adapter. It captures
-`Command-S`, checks whether Brave is frontmost, and presses the focused Brave
-window's vertical-tabs accessibility button. Brave can briefly synchronize its
-manual expanded state across windows, so the adapter remembers the desired
-state of each Brave window and restores it when that window receives focus.
-
-See [the shortcut registry](docs/shortcuts.md) for status and implementation
-details.
-
-## macOS setup
-
-This setup was verified with Brave 1.93.134 and Hammerspoon 1.1.1 on macOS.
-
-1. Install [Hammerspoon](https://www.hammerspoon.org/) from its official
-   release.
-2. Copy [`hammerspoon/init.lua`](hammerspoon/init.lua) to
-   `~/.hammerspoon/init.lua`. If a Hammerspoon configuration already exists,
-   merge this file into it instead of replacing it.
-3. Open Hammerspoon, grant it Accessibility permission, and enable
-   **Launch Hammerspoon at login**.
+1. Install Hammerspoon from its official release and grant it Accessibility
+   permission.
+2. Enable **Launch Hammerspoon at login**.
+3. Run `scripts/install.sh` from this checkout, then reload Hammerspoon.
 4. In **System Settings > Keyboard > Keyboard Shortcuts > App Shortcuts**, add
    an entry for **Brave Browser** with the exact menu title `Save Page As...`
    and assign `Command-Option-S`.
-5. Quit and reopen Brave so it reloads the macOS menu shortcut.
+5. Quit and reopen Brave.
 6. Open `brave://settings/appearance`, enable vertical tabs, and enable
    **Auto expand vertical tabs independently per window**.
-7. Leave Brave's **Collapse Tabs** command at its default `Command-Shift-L`
-   binding. Do not add `Command-S` there.
+7. The first URL-copy attempt may ask whether Hammerspoon can control Brave.
+   Approve that macOS Automation request.
+8. Run `scripts/doctor.sh`, then complete the behavior checks in
+   [`AGENTS.md`](AGENTS.md).
 
-## Reversal
+The installer preserves an existing Hammerspoon configuration, adds one marked
+loader block, and stores recoverable backups under
+`~/.hammerspoon/.brave-to-arc-backups/`.
 
-1. Remove the Brave-to-Arc code from `~/.hammerspoon/init.lua`, then reload or
-   quit Hammerspoon.
-2. In macOS App Shortcuts, remove the Brave Browser entry for
-   `Save Page As...`.
-3. Quit and reopen Brave to restore its default `Command-S` Save Page shortcut.
-4. Disable Hammerspoon's launch-at-login and Accessibility access if no other
-   Hammerspoon configuration needs them.
-5. Disable **Auto expand vertical tabs independently per window** if global
-   vertical-tab state is preferred.
+## Configuration
 
-## Adding features
+The default loader is:
 
-Record each behavior in the shortcut registry before selecting an
-implementation backend. Add an extension module only when the required public
-browser APIs exist and work across every browser context in scope.
+```lua
+hs.loadSpoon("BraveToArc")
+spoon.BraveToArc:start()
+```
+
+To change or disable a shortcut, configure it before `start()`:
+
+```lua
+hs.loadSpoon("BraveToArc")
+spoon.BraveToArc:bindHotkeys({
+  toggleVerticalTabs = { { "cmd" }, "s" },
+  copyCurrentURL = { { "cmd", "shift" }, "c" },
+})
+spoon.BraveToArc:start()
+```
+
+Use `false` as a mapping value to disable that shortcut. Set
+`spoon.BraveToArc.showCopyAlert = false` to hide the short **URL copied** alert.
+
+## Uninstall
+
+Run `scripts/uninstall.sh`, then reload Hammerspoon. The script removes only the
+managed loader and moves the Spoon into the recoverable backup directory.
+
+To finish reversal, remove the Brave **Save Page As...** App Shortcut through
+System Settings and restart Brave. Disable Hammerspoon permissions or remove
+Hammerspoon only if nothing else uses it.
+
+## Development
+
+Run the non-destructive installer tests with:
+
+```sh
+./tests/test-install.sh
+```
+
+Changes to a shortcut must update [`docs/shortcuts.md`](docs/shortcuts.md) and
+include end-to-end verification on a webpage, a Brave internal page, and a
+non-Brave application.
+
+## License
+
+[MIT](LICENSE)
