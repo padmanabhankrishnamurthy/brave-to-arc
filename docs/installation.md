@@ -38,6 +38,9 @@ The runtime needs two macOS capabilities:
 
 No Input Monitoring or Driver Extension is required.
 
+`Command-Z` needs no additional permission. Hammerspoon translates it to
+Brave's native `Command-Shift-T` only while Brave is frontmost.
+
 The macOS Brave App Shortcut must map the exact menu title `Save Page As...` to
 `Command-Option-S`. This frees `Command-S` for the vertical-tabs action while
 preserving Save Page.

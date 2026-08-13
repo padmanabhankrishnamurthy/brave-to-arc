@@ -2,7 +2,7 @@ local obj = {}
 obj.__index = obj
 
 obj.name = "BraveToArc"
-obj.version = "0.1.0"
+obj.version = "0.2.0"
 obj.author = "Padmanabhan Krishnamurthy"
 obj.homepage = "https://github.com/padmanabhankrishnamurthy/brave-to-arc"
 obj.license = "MIT"
@@ -12,6 +12,7 @@ obj.showCopyAlert = true
 obj.defaultHotkeys = {
   toggleVerticalTabs = { { "cmd" }, "s" },
   copyCurrentURL = { { "cmd", "shift" }, "c" },
+  reopenRecentlyClosedTab = { { "cmd" }, "z" },
 }
 
 obj.logger = hs.logger.new("BraveToArc", "info")
@@ -129,6 +130,10 @@ end tell
   end
 end
 
+function obj:_reopenRecentlyClosedTab()
+  hs.eventtap.keyStroke({ "cmd", "shift" }, "t", 0)
+end
+
 function obj:_rememberWindowState(window)
   if not window then
     return
@@ -224,6 +229,11 @@ function obj:start()
     self._hotkeyMapping.copyCurrentURL,
     self._copyCurrentURL
   )
+  self._reopenTabHotkey = self:_bindProxyHotkey(
+    "reopenRecentlyClosedTab",
+    self._hotkeyMapping.reopenRecentlyClosedTab,
+    self._reopenRecentlyClosedTab
+  )
 
   for _, bundleID in ipairs(self.braveBundleIDs) do
     local brave = hs.application.get(bundleID)
@@ -271,8 +281,12 @@ function obj:stop()
   if self._copyURLHotkey then
     self._copyURLHotkey:delete()
   end
+  if self._reopenTabHotkey then
+    self._reopenTabHotkey:delete()
+  end
   self._toggleHotkey = nil
   self._copyURLHotkey = nil
+  self._reopenTabHotkey = nil
 
   if self._windowTimer then
     self._windowTimer:stop()

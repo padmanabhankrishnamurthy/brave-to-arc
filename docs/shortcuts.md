@@ -7,6 +7,7 @@ backend selected for each one.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `toggle-vertical-tabs` | `Command-S` | Toggle the vertical-tab strip | Hammerspoon plus macOS App Shortcuts | Focused window's `Minimize Tabs`, `Expand Tabs`, or `Show Tabs` accessibility button | `Save Page As...` moved to `Command-Option-S` | Focused Brave window | Active and verified |
 | `copy-current-url` | `Command-Shift-C` | Copy the complete active-tab URL | Hammerspoon plus Brave AppleScript | URL of the active tab in Brave's front window | None | Focused Brave window | Active and verified |
+| `reopen-recently-closed-tab` | `Command-Z` | Reopen closed tabs from newest to oldest | Hammerspoon plus Brave's native shortcut | `Command-Shift-T` / **Reopen Closed Tab** | Undo inside Brave | Frontmost Brave application | Active and verified |
 
 ## Backend notes
 
@@ -52,6 +53,23 @@ This route works on browser-owned pages without page-content access. It needs
 macOS Automation permission for Hammerspoon to control Brave, but introduces no
 Chrome extension permissions.
 
+### `reopen-recently-closed-tab`
+
+`Command-Z` is registered by the Hammerspoon Spoon:
+
+- When Brave is frontmost, Hammerspoon emits Brave's native `Command-Shift-T`
+  shortcut.
+- Brave owns the recently closed stack. Each invocation removes and restores
+  its newest entry, so repeated presses naturally continue to the next older
+  tab.
+- When another application is frontmost, Hammerspoon forwards the original
+  `Command-Z` event unchanged, preserving normal Undo.
+- Inside Brave, the shortcut intentionally replaces Undo, including while a
+  webpage text field or the address bar is focused. **Edit > Undo** remains
+  available from Brave's menu.
+
+This route does not inspect browsing history or store URLs in Hammerspoon.
+
 ## Runtime permissions
 
 Hammerspoon needs Accessibility permission, launch at login, and Automation
@@ -82,6 +100,14 @@ Verified for `copy-current-url` on the same environment:
 - The clipboard was updated and the **URL copied** success alert appeared.
 - The shortcut remained active after Hammerspoon reload and Brave restart.
 - `Command-Shift-C` retained its normal Finder behavior outside Brave.
+
+Verified for `reopen-recently-closed-tab` on the same environment:
+
+- Three disposable tabs were closed in the order C, B, A.
+- Three successive `Command-Z` presses reopened A, B, C, confirming newest to
+  oldest ordering.
+- A normal TextEdit `Command-Z` still performed Undo outside Brave.
+- The shortcut remained active after Hammerspoon reload and Brave restart.
 
 The Spoon packaging was also verified without regressing the first shortcut:
 

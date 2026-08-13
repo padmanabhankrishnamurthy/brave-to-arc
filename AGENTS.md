@@ -62,11 +62,15 @@ When the user asks to install the project:
 - Repeat URL copying on a `brave://settings` page.
 - Confirm the **URL copied** alert appears and the clipboard is updated only
   when the copy action succeeds.
+- Open three disposable tabs labeled A, B, and C. Close C, then B, then A.
+  Confirm three successive `Command-Z` presses reopen A, then B, then C.
+- Confirm `Command-Z` replaces Undo while Brave is frontmost, including when a
+  webpage text field or the address bar has focus.
 - Confirm `Command-Option-S` opens Brave's Save Page dialog.
-- In another application, confirm `Command-S` and `Command-Shift-C` retain that
-  application's normal behavior.
+- In another application, confirm `Command-S`, `Command-Shift-C`, and
+  `Command-Z` retain that application's normal behavior.
 - Restart both Hammerspoon and Brave, then repeat one toggle and one URL-copy
-  test to verify persistence.
+  test and reopen one disposable tab to verify persistence.
 
 ## Failure and rollback
 
