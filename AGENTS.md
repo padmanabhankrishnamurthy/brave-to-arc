@@ -94,5 +94,6 @@ If installation cannot be completed safely:
   Lua tooling.
 - Update the README, changelog, and shortcut registry whenever behavior or
   setup changes.
+- Open pull requests as ready for review. Do not create draft pull requests.
 - Never commit generated archives, local backups, credentials, or macOS
   preference files.
