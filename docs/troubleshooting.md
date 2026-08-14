@@ -24,6 +24,20 @@
 - Internal pages are copied with their user-visible `brave://` scheme even
   though Brave's AppleScript interface reports them as `chrome://` URLs.
 
+## `Command-Z` does not reopen a tab
+
+- Confirm Brave is frontmost and has a recently closed tab or window.
+- Confirm the Spoon loaded the `Command-Z` hotkey without errors in the
+  Hammerspoon Console.
+- Test Brave's native `Command-Shift-T`. `Command-Z` deliberately routes to
+  that command and uses the same recently closed stack.
+
+## Undo is needed inside Brave
+
+`Command-Z` intentionally reopens a tab whenever Brave is frontmost, even while
+the address bar or a webpage text field has focus. Use **Edit > Undo**, or
+disable or remap `reopenRecentlyClosedTab` in the Spoon configuration.
+
 ## A shortcut is affected outside Brave
 
 The Spoon temporarily disables its matching global hotkey, emits the original

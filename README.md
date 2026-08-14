@@ -11,6 +11,7 @@ stable integration available for each feature.
 | --- | --- | --- |
 | `Command-S` | Toggle vertical tabs in the focused window | Pass through unchanged |
 | `Command-Shift-C` | Copy the active tab URL | Pass through unchanged |
+| `Command-Z` | Reopen closed tabs, newest first | Pass through as Undo |
 
 Brave's original **Save Page As...** action moves to `Command-Option-S`.
 
@@ -19,7 +20,7 @@ Brave's original **Save Page As...** action moves to `Command-Option-S`.
 Give Codex this prompt:
 
 > Clone https://github.com/padmanabhankrishnamurthy/brave-to-arc, read its
-> AGENTS.md, install Brave to Arc on this Mac, and verify both shortcuts.
+> AGENTS.md, install Brave to Arc on this Mac, and verify all shortcuts.
 
 Codex will perform the installation and configuration. You only need to
 approve macOS security dialogs when requested. The repository-level
@@ -46,6 +47,9 @@ The project is intentionally hybrid:
   **Show Tabs** accessibility button.
 - `Command-Shift-C` asks Brave for the active tab URL through its macOS
   AppleScript interface and places that URL on the clipboard.
+- `Command-Z` invokes Brave's native **Reopen Closed Tab** command. Repeated
+  presses walk backward through Brave's recently closed tabs, from newest to
+  oldest.
 
 The Spoon does not inspect page contents, send data over the network, require a
 Chrome extension, use Karabiner, or edit Brave preference files.
@@ -91,12 +95,17 @@ hs.loadSpoon("BraveToArc")
 spoon.BraveToArc:bindHotkeys({
   toggleVerticalTabs = { { "cmd" }, "s" },
   copyCurrentURL = { { "cmd", "shift" }, "c" },
+  reopenRecentlyClosedTab = { { "cmd" }, "z" },
 })
 spoon.BraveToArc:start()
 ```
 
 Use `false` as a mapping value to disable that shortcut. Set
 `spoon.BraveToArc.showCopyAlert = false` to hide the short **URL copied** alert.
+
+Inside Brave, `Command-Z` is intentionally displaced, including in webpage text
+fields. Use Brave's **Edit > Undo** menu when you need text Undo, or disable or
+remap `reopenRecentlyClosedTab` in the loader configuration.
 
 ## Uninstall
 
